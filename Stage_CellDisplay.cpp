@@ -17,18 +17,7 @@ void __fastcall TTotalForm::InitializeCellDisplay()
 	for(int i=0; i<MAXCHANNEL; ++i){
         irValueReceived[i] = false;
         ocvValueReceived[i] = false;
-		panel[i]->Color = clLine;
-		panel[i]->ParentBackground = false;
-		if(MeasureInfoForm->stage == this->Tag){
-            AnsiString irCaption = "", ocvCaption = "";
-            if(showStartupChannelNumbers)
-            {
-                irCaption = IntToStr(i + 1);
-                ocvCaption = IntToStr(ChannelLayout::RowNumber(i)) + "-" + IntToStr(ChannelLayout::ColumnNumber(i));
-            }
-            MeasureInfoForm->DisplayIrValue(i, clLine, irCaption, false);
-            MeasureInfoForm->DisplayOcvValue(i, clLine, ocvCaption, false);
-		}
+        UpdateCellDisplay(i);
 	}
 
     MeasureInfoForm->InitializeChart(10, 40, 1600, 4000);
@@ -122,7 +111,8 @@ void __fastcall TTotalForm::UpdateCellDisplay(int index)
         else if(hasIr) basic = clIrCheck;
         else if(hasOcv) basic = clOcvCheck;
     }
-    else if(hasIr || hasOcv)
+    // 자동 운전은 PLC가 읽은 빈 채널을 측정 전부터 NO CELL로 표시한다.
+    else if(hasIr || hasOcv || (!showStartupChannelNumbers && stage.arl == nAuto && !bLocal))
     {
         sir = "NO"; socv = "CELL";
         basic = ((hasIr && tray.measure_result[index] == GO) ||

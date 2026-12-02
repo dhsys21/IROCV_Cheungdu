@@ -101,8 +101,9 @@ const int GO=0;
 struct Panel {AnsiString Caption;TColor Color;};
 struct MeasureUI {
     int stage,irColor[MAXCHANNEL],ocvColor[MAXCHANNEL];
-    void DisplayIrValue(int i,int color,AnsiString,bool){irColor[i]=color;}
-    void DisplayOcvValue(int i,int color,AnsiString,bool){ocvColor[i]=color;}
+    AnsiString irCaption,ocvCaption;
+    void DisplayIrValue(int i,int color,AnsiString text,bool){irColor[i]=color;irCaption=text;}
+    void DisplayOcvValue(int i,int color,AnsiString text,bool){ocvColor[i]=color;ocvCaption=text;}
 } measureUI;
 MeasureUI *MeasureInfoForm=&measureUI;
 struct ErrorForm {
@@ -480,6 +481,19 @@ int main(){
     TTotalForm display;
     display.irValueReceived[0]=false;display.ocvValueReceived[0]=false;
     display.UpdateCellDisplay(0);check(display.panel[0]->Color==display.clLine);
+    display.tray.cell[0]=0;
+    display.UpdateCellDisplay(0);
+    check(display.panel[0]->Color==display.clNoCell);
+    check(measureUI.irCaption.s=="NO" && measureUI.ocvCaption.s=="CELL");
+    check(!display.irValueReceived[0] && !display.ocvValueReceived[0]);
+    display.stage.arl=nLocal;
+    display.UpdateCellDisplay(0);
+    check(display.panel[0]->Color==display.clLine && measureUI.irCaption.IsEmpty() && measureUI.ocvCaption.IsEmpty());
+    display.stage.arl=nAuto;display.bLocal=true;
+    display.UpdateCellDisplay(0);check(display.panel[0]->Color==display.clLine);
+    display.bLocal=false;display.showStartupChannelNumbers=true;
+    display.UpdateCellDisplay(0);check(display.panel[0]->Color==display.clLine);
+    display.showStartupChannelNumbers=false;display.tray.cell[0]=1;
     display.tray.after_value[0]=25;display.irValueReceived[0]=true;
     display.UpdateCellDisplay(0);check(display.panel[0]->Color==display.clBadIr);
     display.ocvValueReceived[0]=true;display.UpdateCellDisplay(0);
