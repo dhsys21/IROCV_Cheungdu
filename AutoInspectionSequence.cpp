@@ -182,12 +182,13 @@ bool TAutoInspectionSequence::SetMeasureComplete()
     return true;
 }
 
-// 존재하는 셀의 NG가 설정값 초과 또는 전량 NG인지 검사한다. 설정값과 같으면 허용한다.
+// 적재된 셀의 NG 수를 알람 설정값과 비교한다.
 bool TAutoInspectionSequence::IsNgCountError(int ngCount, int cellCount, int ngLimit)
 {
     // NgCount는 실제 셀의 IR/OCV 불량 수이며 PLC의 ngCount와 다르다.
-    // 설정 한계와 같으면 허용하되 전체 셀 불량은 허용하지 않는다.
-    return (cellCount > 0 && ngCount == cellCount) || ngCount > ngLimit;
+    //* 2026-12-02 전량 NG 알람. 현장에서 주석해제
+    // return (cellCount > 0 && ngCount == cellCount) || ngCount > ngLimit;
+    return ngCount > ngLimit;
 }
 
 // 정상 자동 배출 판단: NG 오류 대기 또는 트레이 배출 명령을 반환한다.

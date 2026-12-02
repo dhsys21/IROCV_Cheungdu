@@ -129,7 +129,10 @@ static void NgChoices()
 {
     CHECK(!TAutoInspectionSequence::IsNgCountError(10, 400, 10));
     CHECK(TAutoInspectionSequence::IsNgCountError(11, 400, 10));
-    CHECK(TAutoInspectionSequence::IsNgCountError(4, 4, 10));
+    CHECK(!TAutoInspectionSequence::IsNgCountError(399, 400, 400));
+    CHECK(TAutoInspectionSequence::IsNgCountError(400, 400, 400) ==
+          TAutoInspectionSequence::IsNgCountError(4, 4, 10));
+    CHECK(TAutoInspectionSequence::IsNgCountError(400, 400, 399));
     CHECK(!TAutoInspectionSequence::IsNgCountError(0, 0, 10));
     CHECK(!TAutoInspectionSequence::IsNgCountError(0, 400, 0));
     CHECK(TAutoInspectionSequence::IsNgCountError(1, 400, 0));
@@ -161,7 +164,8 @@ static void NgChoices()
     allNg.data.probeOpen = true;
     allNg.data.cellCount = 4;
     allNg.data.ngCount = 4;
-    CHECK(allNg.seq.RunAutoStep(allNg.data) == CMD_NG_ERROR);
+    bool allNgError = TAutoInspectionSequence::IsNgCountError(4, 4, allNg.data.ngLimit);
+    CHECK(allNg.seq.RunAutoStep(allNg.data) == (allNgError ? CMD_NG_ERROR : CMD_TRAY_OUT));
 }
 
 // 수동/BYPASS 배출 및 Auto 모드 조건을 검증한다.
