@@ -1002,6 +1002,7 @@ object RemeasureForm: TRemeasureForm
     Font.Style = [fsBold]
     ParentFont = False
     TabOrder = 3
+    Visible = False
     object Panel44: TPanel
       Left = 10
       Top = 60

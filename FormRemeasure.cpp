@@ -9,6 +9,7 @@
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
 #pragma link "AdvSmoothButton"
+#pragma link "AdvSmoothButton"
 #pragma resource "*.dfm"
 TRemeasureForm *RemeasureForm;
 //---------------------------------------------------------------------------
