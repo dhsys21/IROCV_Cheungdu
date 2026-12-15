@@ -153,9 +153,9 @@ private:	// 사용자 선언
 	void __fastcall SetUIOption(TPanel *pnl, int nx, int ny, int nw, int nh, int index);
 //	void __fastcall MakePanel();
 //	void __fastcall SetOption(TPanel *pnl, int nx, int ny, int nw, int nh, int index);
-	void __fastcall WriteResultFile(AnsiString fn, int msaIndex);
-	void __fastcall WriteResultFile2(AnsiString fn, int msaIndex, int nTotalCount);
-    void __fastcall MakeReportFile(AnsiString fn_data, AnsiString fn_report, int nTotalCount);
+	void __fastcall WriteResultFile(UnicodeString fn, int msaIndex);
+	void __fastcall WriteResultFile2(UnicodeString fn, int msaIndex, int nTotalCount);
+    void __fastcall MakeReportFile(UnicodeString fn_data, UnicodeString fn_report, int nTotalCount);
 public:		// 사용자 선언
 	TPanel *pir[MAXCHANNEL];
 	TPanel *pocv[MAXCHANNEL];
@@ -165,7 +165,7 @@ public:		// 사용자 선언
 	DISPLAY_INF0 display;
 	int nStep;
 	int msaCount;
-    AnsiString msaFN, msaReportFN;
+    UnicodeString msaFN, msaReportFN;
 	void __fastcall InitializeDisplayData();
     void __fastcall DisplayIrValue(int index, TColor clr, AnsiString caption, bool measured = true);
 	void __fastcall DisplayIrValue(int index, AnsiString caption);

@@ -103,7 +103,8 @@ void __fastcall TCaliForm::SetOption(TPanel *pnl, int nx, int ny, int nw, int nh
 //---------------------------------------------------------------------------
 void __fastcall TCaliForm::WriteCaliFile(bool Data)
 {
-	AnsiString str, FileName;
+	AnsiString str;
+	UnicodeString FileName;
 	int file_handle;
 
 	if(SaveDialog->Execute() == false){
@@ -253,8 +254,8 @@ void __fastcall TCaliForm::WriteCalibrationOffsets()
 {
 	TIniFile *ini;
 
-	AnsiString file;
-	file = (AnsiString)BIN_PATH + "Caliboffset_" + IntToStr(this->stage) + ".cali";
+	UnicodeString file;
+	file = UnicodeString(BIN_PATH) + "Caliboffset_" + IntToStr(this->stage) + ".cali";
 
 	ini = new TIniFile(file);
 
@@ -271,7 +272,7 @@ void __fastcall TCaliForm::WriteCalibrationOffsets()
 void __fastcall TCaliForm::ReadCalibrationOffsets()
 {
 	TIniFile *ini;
-	ini = new TIniFile((AnsiString)BIN_PATH + "Caliboffset_" + IntToStr(this->stage) + ".cali");
+	ini = new TIniFile(UnicodeString(BIN_PATH) + "Caliboffset_" + IntToStr(this->stage) + ".cali");
 
 	for(int index=0; index<MAXCHANNEL; ++index){
 		poffset[index]->Caption = ini->ReadFloat("IR OFFSET", IntToStr(index+1), 0.0);

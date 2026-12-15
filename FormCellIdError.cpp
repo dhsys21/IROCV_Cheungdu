@@ -54,18 +54,19 @@ void __fastcall TForm_CellIdError::timerErrorOffTimer(TObject *Sender)
 //---------------------------------------------------------------------------
 void __fastcall TForm_CellIdError::SaveErrorLog(AnsiString msg1, AnsiString msg2, AnsiString msg3)
 {
-    AnsiString str, dir;
+    AnsiString str;
+    UnicodeString dir;
 	int file_handle;
 
-	dir = (AnsiString)LOG_PATH + Now().FormatString("yyyymmdd") + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(LOG_PATH) + Now().FormatString("yyyymmdd") + "\\";
+	ForceDirectories(dir);
 
-	str = dir + "ERROR_" + Now().FormatString("yymmdd-hh") + ".log";
+	const UnicodeString logFile = dir + "ERROR_" + Now().FormatString("yymmdd-hh") + ".log";
 
-	if(FileExists(str))
-		file_handle = FileOpen(str, fmOpenWrite);
+	if(FileExists(logFile))
+		file_handle = FileOpen(logFile, fmOpenWrite);
 	else{
-		file_handle = FileCreate(str);
+		file_handle = FileCreate(logFile);
 	}
 
 	FileSeek(file_handle, 0, 2);

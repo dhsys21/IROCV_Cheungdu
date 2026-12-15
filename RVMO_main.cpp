@@ -14,6 +14,8 @@
 #pragma link "AdvSmoothPanel"
 #pragma resource "*.dfm"
 TBaseForm *BaseForm;
+// 2026-12-15 로그 삭제 시작 기준 180일 -> 90일. 매일 07:00에 같은 기준으로 재시작.
+static const int LogRetentionDays = 90;
 //---------------------------------------------------------------------------
 __fastcall TBaseForm::TBaseForm(TComponent* Owner)
 	: TForm(Owner)
@@ -21,8 +23,7 @@ __fastcall TBaseForm::TBaseForm(TComponent* Owner)
 	ErrorCount = 0;
 	FormCnt = 1;
     nForm[0] = NULL; // 단계 폼 생성 전에 시계 타이머가 실행될 수 있다.
-	DeleteDay = 180;
-	DeleteIndex = 0;
+	DeleteDay = LogRetentionDays;
 	rem_date = Now();
 	this->Left = 2;
 	this->Top = 0;
@@ -44,13 +45,16 @@ __fastcall TBaseForm::TBaseForm(TComponent* Owner)
 //---------------------------------------------------------------------------
 void __fastcall TBaseForm::FormCreate(TObject *Sender)
 {
-	if(!DirectoryExists((AnsiString)APP_PATH))MkDir((AnsiString)APP_PATH);
-	if(!DirectoryExists((AnsiString)BIN_PATH))MkDir((AnsiString)BIN_PATH);
-	if(!DirectoryExists((AnsiString)MSA_PATH))MkDir((AnsiString)MSA_PATH);
-	if(!DirectoryExists((AnsiString)DATA_PATH))MkDir((AnsiString)DATA_PATH);
+#ifdef _DEBUG
+    Caption = UnicodeString(L"[DEBUG] ") + Caption;
+#else
+	if(!DirectoryExists(UnicodeString(APP_PATH)))MkDir(UnicodeString(APP_PATH));
+	if(!DirectoryExists(UnicodeString(BIN_PATH)))MkDir(UnicodeString(BIN_PATH));
+	if(!DirectoryExists(UnicodeString(MSA_PATH)))MkDir(UnicodeString(MSA_PATH));
+	if(!DirectoryExists(UnicodeString(DATA_PATH)))MkDir(UnicodeString(DATA_PATH));
 
-	if(!DirectoryExists((AnsiString)LOG_PATH))MkDir((AnsiString)LOG_PATH);
-//	if(!DirectoryExists((AnsiString)MES2_PATH))MkDir((AnsiString)MES2_PATH);
+	if(!DirectoryExists(UnicodeString(LOG_PATH)))MkDir(UnicodeString(LOG_PATH));
+#endif
 }
 //---------------------------------------------------------------------------
 
@@ -126,7 +130,7 @@ void __fastcall TBaseForm::ClockTimerTimer(TObject *Sender)
     UpdateConnectionIndicator(AdvSmoothPanel_IROCV, equipmentConnected, pon->Color, poff->Color, "IR/OCV");
 
 	if(Now().FormatString("hhnn") == "0700") {
-		DeleteDay = 180;	// 12시가 되면 DeleteDay를 180으로 초기화
+		DeleteDay = LogRetentionDays;
 	}
 }
 //---------------------------------------------------------------------------
@@ -134,61 +138,48 @@ void __fastcall TBaseForm::IncErrorCount()
 {
 	ErrorCount += 1;
 	if(ErrorCount == 1){
-		AnsiString path;
-		path = AnsiString(BIN_PATH)+"Alarm.wav";
-		PlaySound((TCHAR *)path.c_str(), NULL, SND_ASYNC|SND_LOOP);
+        // 2026-12-15 현장 알람은 PLC 신호로 처리. 선택 사양인 PC 알람음의 한글 경로 지원.
+        const UnicodeString path = UnicodeString(BIN_PATH) + L"Alarm.wav";
+        ::PlaySoundW(path.c_str(), NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
 	}
 }
 //---------------------------------------------------------------------------
 void __fastcall TBaseForm::DecErrorCount()
 {
 	ErrorCount = 0;
-	PlaySound(NULL, NULL, 0);
+	::PlaySoundW(NULL, NULL, 0);
 }
 //---------------------------------------------------------------------------
-bool __fastcall TBaseForm::DeleteLogFile(AnsiString FileName)
+bool __fastcall TBaseForm::DeleteLogFolder(TDateTime day)
 {
-	if(FileExists(FileName))
-	{
-		DeleteFile(FileName);
-		return true;
-	}
-	return false;
+    // 2026-12-15 현재 설비의 Log 바로 아래 90일 이상 지난 날짜 폴더만 삭제한다.
+    if (day > Now() - LogRetentionDays) return false;
+    const UnicodeString root = ExcludeTrailingPathDelimiter(UnicodeString(LOG_PATH));
+    const DWORD rootAttr = ::GetFileAttributesW(root.c_str());
+    if (rootAttr == INVALID_FILE_ATTRIBUTES || (rootAttr & FILE_ATTRIBUTE_REPARSE_POINT))
+        return false;
+
+    UnicodeString folder = UnicodeString(LOG_PATH) + day.FormatString("yyyymmdd");
+    const DWORD attr = ::GetFileAttributesW(folder.c_str());
+    if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY) ||
+        (attr & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
+
+    // SHFileOperationW의 경로 목록은 문자열 끝의 NUL 외에 NUL 하나가 더 필요하다.
+    folder.SetLength(folder.Length() + 1);
+    folder[folder.Length()] = L'\0';
+    SHFILEOPSTRUCTW op = {0};
+    op.hwnd = this->WindowHandle;
+    op.wFunc = FO_DELETE;
+    op.pFrom = folder.c_str();
+    op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+    return ::SHFileOperationW(&op) == 0 && !op.fAnyOperationsAborted;
 }
 //---------------------------------------------------------------------------
-bool __fastcall TBaseForm::DeleteLogFolder(AnsiString FolderName)
-{
-	if(DirectoryExists(FolderName)) {
-		SHFILEOPSTRUCT FileOp;
-
-		FileOp.hwnd = this->WindowHandle;
-		FileOp.wFunc = FO_DELETE;
-		FileOp.pFrom = (TCHAR *)FolderName.c_str();
-		FileOp.pTo = NULL;
-		FileOp.fFlags = FOF_NOCONFIRMATION |FOF_NOERRORUI;
-		FileOp.fAnyOperationsAborted = FALSE;
-		FileOp.lpszProgressTitle = L"Delete Logging";
-		SHFileOperationW(&FileOp);
-		return true;
-	}
-	return false;
-}
-//---------------------------------------------------------------------------
-
 void __fastcall TBaseForm::FileDeleteTimerTimer(TObject *Sender)
 {
-	TDateTime  dt;
-
-	// 1시간에 파일 하나씩 삭제
-
-	dt = Now() - DeleteDay;
-	switch(DeleteIndex){
-	case 0:
-
-		DeleteLogFolder((AnsiString)LOG_PATH + dt.FormatString("yyyymmdd"));
-		DeleteDay += 1;
-		break;
-	}
+    // 기존 5분 주기로 하루씩 과거로 이동한다.
+    DeleteLogFolder(Now() - DeleteDay);
+    ++DeleteDay;
 }
 //---------------------------------------------------------------------------
 
@@ -204,14 +195,14 @@ void __fastcall TBaseForm::AdvSmoothButton1Click(TObject *Sender)
 void __fastcall TBaseForm::ReadDefaultOffset()
 {
 	TIniFile *ini;
-	ini = new TIniFile((AnsiString)BIN_PATH + "DefaultOff.cali");
+	ini = new TIniFile(UnicodeString(BIN_PATH) + "DefaultOff.cali");
 
 	for(int index=0; index<FormCnt; ++index){
 		DefaultOffset[index] = ini->ReadFloat("DEFAULT OFFSET", "STAGE"+IntToStr(index+1), 0.0);
 		DefaultLowOffset[index] = ini->ReadFloat("DEFAULT LOW OFFSET", "STAGE"+IntToStr(index+1), 0.0);
 	}
 
-	if(FileExists((AnsiString)BIN_PATH + "DefaultOff.cali") == false){
+	if(FileExists(UnicodeString(BIN_PATH) + "DefaultOff.cali") == false){
 		WriteDefaultOffset();
 	}
 
@@ -220,7 +211,7 @@ void __fastcall TBaseForm::ReadDefaultOffset()
 void __fastcall TBaseForm::WriteDefaultOffset()
 {
 	TIniFile *ini;
-	ini = new TIniFile((AnsiString)BIN_PATH + "DefaultOff.cali");
+	ini = new TIniFile(UnicodeString(BIN_PATH) + "DefaultOff.cali");
 
 	for(int index=0; index<FormCnt; ++index){
 		ini->WriteFloat("DEFAULT OFFSET", "STAGE"+IntToStr(index+1), DefaultOffset[index]);
@@ -232,18 +223,19 @@ void __fastcall TBaseForm::WriteDefaultOffset()
 //---------------------------------------------------------------------------
 void __fastcall TBaseForm::WriteTrayLog(AnsiString msg)
 {
-	AnsiString str, dir;
+	AnsiString str;
+	UnicodeString dir;
 	int file_handle;
 
-	dir = (AnsiString)LOG_PATH + Now().FormatString("yyyymmdd") + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(LOG_PATH) + Now().FormatString("yyyymmdd") + "\\";
+	ForceDirectories(dir);
 
-	str = dir + "CELL_" + Now().FormatString("yymmdd-hh") + ".log";
+	const UnicodeString logFile = dir + "CELL_" + Now().FormatString("yymmdd-hh") + ".log";
 
-	if(FileExists(str))
-		file_handle = FileOpen(str, fmOpenWrite);
+	if(FileExists(logFile))
+		file_handle = FileOpen(logFile, fmOpenWrite);
 	else{
-		file_handle = FileCreate(str);
+		file_handle = FileCreate(logFile);
 	}
 
 	FileSeek(file_handle, 0, 2);
@@ -369,7 +361,7 @@ void __fastcall TBaseForm::btnViewDataClick(TObject *Sender)
 //---------------------------------------------------------------------------
 void __fastcall TBaseForm::OpenFolder(UnicodeString path)
 {
-	 ShellExecute(NULL, L"open", path.c_str(), NULL, NULL, SW_SHOW);
+	 ::ShellExecuteW(NULL, L"open", path.c_str(), NULL, NULL, SW_SHOW);
 }
 //---------------------------------------------------------------------------
 

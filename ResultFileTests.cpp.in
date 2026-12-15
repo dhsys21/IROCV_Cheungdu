@@ -9,10 +9,10 @@
 using namespace System;
 using namespace System::Sysutils;
 using namespace System::Classes;
-const char *DATA_PATH = ".\\results\\";
+const wchar_t *DATA_PATH = L".\\\xD55C\xAE00 results\\";
 const int GO = 0;
 int createFailures=0,shortWrites=0;
-int TestFileCreate(const AnsiString &path) {
+int TestFileCreate(const UnicodeString &path) {
     if(createFailures>0){--createFailures;return -1;}
     return FileCreate(path);
 }
@@ -27,7 +27,7 @@ public:
     struct {AnsiString trayid,cell_serial[MAXCHANNEL];int cell[MAXCHANNEL],measure_result[MAXCHANNEL];
         double after_value[MAXCHANNEL],ocv_value[MAXCHANNEL];} tray;
     struct {int cell[MAXCHANNEL];} retest;
-    AnsiString resultFileName;
+    UnicodeString resultFileName;
     TDateTime m_dateTime;
     bool irValueReceived[MAXCHANNEL],ocvValueReceived[MAXCHANNEL];
     TTotalForm():editModelName(&model),m_dateTime(Now()) {
@@ -46,7 +46,7 @@ public:
 #undef FileWrite
 int checks=0;
 #define CHECK(x) do{++checks;if(!(x)){printf("FAIL line %d\n",__LINE__);exit(1);}}while(0)
-AnsiString ReadFileText(const AnsiString &path) {
+AnsiString ReadFileText(const UnicodeString &path) {
     TStringList *lines=new TStringList;
     try {lines->LoadFromFile(path);return lines->Text;}
     __finally {delete lines;}
@@ -55,7 +55,8 @@ AnsiString ReadFileText(const AnsiString &path) {
 int main() {
     TTotalForm f;
     createFailures=1;CHECK(!f.WriteResultFile());CHECK(f.WriteResultFile());
-    const AnsiString path=f.resultFileName, original=ReadFileText(path);
+    const UnicodeString path=f.resultFileName;
+    const AnsiString original=ReadFileText(path);
     CHECK(original.Pos("CH,CELL,CELL_ID,IR,OCV,RESULT")>0);
     f.tray.after_value[0]=25;f.retest.cell[0]=CELL_IR_NG;
     shortWrites=1;CHECK(!f.WriteResultFile());CHECK(ReadFileText(path)==original);
@@ -64,7 +65,7 @@ int main() {
     CHECK(ReadFileText(path).Pos("IR SPEC NG")>0);
     CHECK(!FileExists(path+".tmp"));
     // 교체 실패(기존 결과를 다른 프로그램이 열어둔 경우)도 false이며 기존 결과를 보존한다.
-    HANDLE locked=CreateFileA(path.c_str(),GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL);
+    HANDLE locked=CreateFileW(path.c_str(),GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL);
     CHECK(locked!=INVALID_HANDLE_VALUE);CHECK(!f.WriteResultFile());CloseHandle(locked);
     CHECK(f.WriteResultFile());
     printf("PASS: %d actual CSV file checks\n",checks);

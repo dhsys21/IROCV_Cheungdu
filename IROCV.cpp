@@ -3,6 +3,20 @@
 #include <vcl.h>
 #pragma hdrstop
 #include <tchar.h>
+#ifdef _DEBUG
+#include "DEFINE.h"
+
+static void InitializeDebugRuntime()
+{
+    const UnicodeString folders[] = { BIN_PATH, DATA_PATH, LOG_PATH, TRAY_PATH, MSA_PATH, NG_PATH };
+    const wchar_t *const files[] = {
+        L"mapping.csv", L"SystemInfo_0.inf", L"Alarm.wav",
+        L"DefaultOff.cali", L"Caliboffset_0.cali"
+    };
+    RuntimePath::Initialize(RUNTIME_EQUIPMENT, folders, sizeof(folders) / sizeof(folders[0]),
+        files, sizeof(files) / sizeof(files[0]));
+}
+#endif
 #include "FormLanguage.h"
 // Keep this entry point ASCII-only and independent of IDE-generated PCH state.
 #include "RVMO_main.h"
@@ -44,6 +58,9 @@ int WINAPI _tWinMain(HINSTANCE, HINSTANCE, LPTSTR, int)
 		}
 
 		Application->Initialize();
+#ifdef _DEBUG
+        InitializeDebugRuntime();
+#endif
 		Application->CreateForm(__classid(TBaseForm), &BaseForm);
 		Application->CreateForm(__classid(TMeasureInfoForm), &MeasureInfoForm);
 		Application->CreateForm(__classid(TRemeasureForm), &RemeasureForm);

@@ -2,13 +2,22 @@
 #define RVMO_define
 
 
-#define APP_PATH					"D:\\IROCV_EVE\\"
-#define BIN_PATH			  		APP_PATH"Bin\\"
-#define MSA_PATH			  		APP_PATH"Msa\\"
-#define DATA_PATH					APP_PATH"Data\\"
-#define LOG_PATH                    APP_PATH"Log\\"
-#define TRAY_PATH                   APP_PATH"Tray\\"
-#define NG_PATH                     APP_PATH"NGPP\\"
+#ifdef _DEBUG
+#include "RuntimePath.h"
+#define RUNTIME_EQUIPMENT L"IROCV"
+#define APP_PATH          (RuntimePath::GetRuntimePath(RUNTIME_EQUIPMENT))
+#define APP_SUBDIR(name)  (APP_PATH + UnicodeString(name))
+#else
+#define APP_PATH          "D:\\IROCV_EVE\\"
+#define APP_SUBDIR(name)  APP_PATH name
+#endif
+
+#define BIN_PATH			  		APP_SUBDIR("Bin\\")
+#define MSA_PATH			  		APP_SUBDIR("Msa\\")
+#define DATA_PATH					APP_SUBDIR("Data\\")
+#define LOG_PATH                    APP_SUBDIR("Log\\")
+#define TRAY_PATH                   APP_SUBDIR("Tray\\")
+#define NG_PATH                     APP_SUBDIR("NGPP\\")
 
 //---------------------------------------------------------------------------
 //	Cell Serial 읽기

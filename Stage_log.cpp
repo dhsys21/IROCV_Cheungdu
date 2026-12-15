@@ -12,8 +12,8 @@ void __fastcall TTotalForm::WriteSystemInfo()
 {
 	TIniFile *ini;
 
-	AnsiString file;
-	file = (AnsiString)BIN_PATH + "SystemInfo_"+ IntToStr(this->Tag) + ".inf";
+	UnicodeString file;
+	file = UnicodeString(BIN_PATH) + "SystemInfo_"+ IntToStr(this->Tag) + ".inf";
 
 	ini = new TIniFile(file);
 	// 0=재개폐 없음. 기존 REMEASURE 키를 유지하며 음수는 0으로 정규화한다.
@@ -80,8 +80,8 @@ void __fastcall TTotalForm::ReadSystemInfo()
 {
 	TIniFile *ini;
 
-	AnsiString file;
-	file = (AnsiString)BIN_PATH + "SystemInfo_"+ IntToStr(this->Tag) + ".inf";
+	UnicodeString file;
+	file = UnicodeString(BIN_PATH) + "SystemInfo_"+ IntToStr(this->Tag) + ".inf";
 
 	ini = new TIniFile(file);
     // [CELL SERIAL 공통] 기존 INI에 키가 없으면 기존 TRAY IN 수신 방식으로 동작한다.
@@ -155,8 +155,8 @@ void __fastcall TTotalForm::ReadCellInfo()
 {
 	TIniFile *ini;
 
-	AnsiString file;
-	file = (AnsiString)BIN_PATH + "SystemInfo_"+ IntToStr(this->Tag) + ".inf";
+	UnicodeString file;
+	file = UnicodeString(BIN_PATH) + "SystemInfo_"+ IntToStr(this->Tag) + ".inf";
 
 	ini = new TIniFile(file);
 
@@ -170,7 +170,7 @@ void __fastcall TTotalForm::ReadRemeasureInfo()
 {
 	TIniFile *ini;
 
-	ini = new TIniFile((AnsiString)BIN_PATH + "RemeasureInfo.inf");
+	ini = new TIniFile(UnicodeString(BIN_PATH) + "RemeasureInfo.inf");
 
 	AnsiString retest_info, strTotalUse;
 	AnsiString title = "REMEASURE" + IntToStr(this->Tag);
@@ -227,7 +227,7 @@ void __fastcall TTotalForm::WriteRemeasureInfo()	// Tray가 Vacancy 상태일때
 {
 	TIniFile *ini;
 
-	ini = new TIniFile((AnsiString)BIN_PATH + "RemeasureInfo.inf");
+	ini = new TIniFile(UnicodeString(BIN_PATH) + "RemeasureInfo.inf");
 
 	AnsiString retest_info = "", strTotalUse = "";
 	AnsiString title = "REMEASURE" + IntToStr(this->Tag);
@@ -271,18 +271,19 @@ void __fastcall TTotalForm::UpdateRemeasureAlarm(int remeasure_alarm_count)
 void __fastcall TTotalForm::WriteCommLog(AnsiString Type, AnsiString Msg)
 {
     AppendOperationLog(Type, Msg);
-	AnsiString str, dir;
+	AnsiString str;
+	UnicodeString dir;
 	int file_handle;
 
-	dir = (AnsiString)LOG_PATH + Now().FormatString("yyyymmdd") + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(LOG_PATH) + Now().FormatString("yyyymmdd") + "\\";
+	ForceDirectories(dir);
 
-	str = dir + "STAGE" + FormatFloat("000", this->Tag+1) + "_" + Now().FormatString("yymmdd-hh") + ".log";
+	const UnicodeString logFile = dir + "STAGE" + FormatFloat("000", this->Tag+1) + "_" + Now().FormatString("yymmdd-hh") + ".log";
 
-	if(FileExists(str))
-		file_handle = FileOpen(str, fmOpenWrite);
+	if(FileExists(logFile))
+		file_handle = FileOpen(logFile, fmOpenWrite);
 	else{
-		file_handle = FileCreate(str);
+		file_handle = FileCreate(logFile);
 	}
 
 	FileSeek(file_handle, 0, 2);
@@ -296,18 +297,19 @@ void __fastcall TTotalForm::WriteCommLog(AnsiString Type, AnsiString Msg)
 void __fastcall TTotalForm::WritePlcLog(AnsiString Type, AnsiString Msg)
 {
     AppendOperationLog(Type, Msg);
-	AnsiString str, dir;
+	AnsiString str;
+	UnicodeString dir;
 	int file_handle;
 
-	dir = (AnsiString)LOG_PATH + Now().FormatString("yyyymmdd") + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(LOG_PATH) + Now().FormatString("yyyymmdd") + "\\";
+	ForceDirectories(dir);
 
-	str = dir + "STAGE" + FormatFloat("000", this->Tag+1) + "_PLC_" + Now().FormatString("yymmdd-hh") + ".log";
+	const UnicodeString logFile = dir + "STAGE" + FormatFloat("000", this->Tag+1) + "_PLC_" + Now().FormatString("yymmdd-hh") + ".log";
 
-	if(FileExists(str))
-		file_handle = FileOpen(str, fmOpenWrite);
+	if(FileExists(logFile))
+		file_handle = FileOpen(logFile, fmOpenWrite);
 	else{
-		file_handle = FileCreate(str);
+		file_handle = FileCreate(logFile);
 	}
 
 	FileSeek(file_handle, 0, 2);
@@ -321,14 +323,14 @@ void __fastcall TTotalForm::WritePlcLog(AnsiString Type, AnsiString Msg)
 bool __fastcall TTotalForm::WriteResultFile()
 {
 	int file_handle = -1;
-    AnsiString filename;
+    UnicodeString filename;
     try
     {
-	AnsiString dir;
+	UnicodeString dir;
 	AnsiString cell, cell_id, ir, ocv, ch, ok_ng;
 
-	dir = (AnsiString)DATA_PATH + Now().FormatString("yyyymmdd") + "\\";// + lblTitle->Caption + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(DATA_PATH) + Now().FormatString("yyyymmdd") + "\\";// + lblTitle->Caption + "\\";
+	ForceDirectories(dir);
     if(resultFileName.IsEmpty())
         resultFileName = dir + editModelName->Text + "-" + tray.trayid + "-" + Now().FormatString("yymmddhhnn") + ".csv";
     filename = resultFileName + ".tmp";
@@ -379,7 +381,7 @@ bool __fastcall TTotalForm::WriteResultFile()
     file_handle = -1;
     if(written != file.Length()) { DeleteFile(filename); return false; }
     // 완성된 임시 파일만 최종 경로로 교체. 재측정/재시도에서도 기존 결과를 먼저 지우지 않는다.
-    if(!MoveFileExA(filename.c_str(), resultFileName.c_str(),
+    if(!::MoveFileExW(filename.c_str(), resultFileName.c_str(),
         MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
     { DeleteFile(filename); return false; }
     return true;
@@ -394,18 +396,19 @@ bool __fastcall TTotalForm::WriteResultFile()
 
 void __fastcall TTotalForm::WriteErrorLog(AnsiString title, AnsiString detail1, AnsiString detail2)
 {
-	AnsiString str, dir;
+	AnsiString str;
+	UnicodeString dir;
 	int file_handle;
 
-	dir = (AnsiString)LOG_PATH + Now().FormatString("yyyymmdd") + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(LOG_PATH) + Now().FormatString("yyyymmdd") + "\\";
+	ForceDirectories(dir);
 
-	str = dir + "ERROR" + FormatFloat("000", this->Tag+1) + "_" + Now().FormatString("yymmdd-hh") + ".log";
+	const UnicodeString logFile = dir + "ERROR" + FormatFloat("000", this->Tag+1) + "_" + Now().FormatString("yymmdd-hh") + ".log";
 
-	if(FileExists(str))
-		file_handle = FileOpen(str, fmOpenWrite);
+	if(FileExists(logFile))
+		file_handle = FileOpen(logFile, fmOpenWrite);
 	else{
-		file_handle = FileCreate(str);
+		file_handle = FileCreate(logFile);
 	}
 
 	FileSeek(file_handle, 0, 2);
@@ -420,7 +423,7 @@ void __fastcall TTotalForm::WriteErrorLog(AnsiString title, AnsiString detail1, 
 void __fastcall TTotalForm::ReadCalibrationOffsets()                         //20171202 개별보정을 위해 추가
 {
 	TIniFile *ini;
-	ini = new TIniFile((AnsiString)BIN_PATH + "Caliboffset_" + IntToStr(this->Tag) + ".cali");
+	ini = new TIniFile(UnicodeString(BIN_PATH) + "Caliboffset_" + IntToStr(this->Tag) + ".cali");
 
 	for(int index=0; index<MAXCHANNEL; ++index){     							//20171202 개별보정을 위해 추가
 		stage.ir_offset[index] = ini->ReadFloat("IR OFFSET", IntToStr(index+1), 0.0);
@@ -433,10 +436,11 @@ void __fastcall TTotalForm::ReadCalibrationOffsets()                         //2
 // mapping.csv에서 장비↔화면 채널 매핑을 읽고, 파일이 없으면 기본 매핑을 만든다.
 void __fastcall TTotalForm::ReadChannelMapping()
 {
-	AnsiString str, FileName;
+	AnsiString str;
+	UnicodeString FileName;
 	int file_handle;
 
-	FileName = (AnsiString)BIN_PATH + "mapping.csv";
+	FileName = UnicodeString(BIN_PATH) + "mapping.csv";
 
 	TStringList *data;
 	data = new TStringList;

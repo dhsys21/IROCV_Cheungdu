@@ -85,7 +85,7 @@ void __fastcall TTotalForm::ApplyCellSerialReadMode()
 // 트레이 ID의 .Tray 파일에서 셀 시리얼을 복원한다. 파일이 없으면 false.
 bool __fastcall TTotalForm::LoadTrayInfo(AnsiString trayID)
 {
-	AnsiString filename;
+	UnicodeString filename;
 
 	ForceDirectories((UnicodeString)TRAY_PATH);
 	filename = (UnicodeString)TRAY_PATH + trayID + ".Tray";
@@ -128,5 +128,5 @@ void __fastcall TTotalForm::SaveTrayInfo(AnsiString trayID)
 // 배출 완료한 트레이의 임시 .Tray 파일을 삭제한다.
 void __fastcall TTotalForm::DeleteTrayInfo(AnsiString trayID)
 {
-    DeleteFile((AnsiString)TRAY_PATH + trayID + ".Tray");
+    DeleteFile(UnicodeString(TRAY_PATH) + trayID + ".Tray");
 }

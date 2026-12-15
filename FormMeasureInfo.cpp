@@ -187,7 +187,8 @@ void __fastcall TMeasureInfoForm::DisplayOcvValue(int index, TColor clr, AnsiStr
 //---------------------------------------------------------------------------
 void __fastcall TMeasureInfoForm::btnSaveClick(TObject *Sender)
 {
-	AnsiString str, FileName;
+	AnsiString str;
+	UnicodeString FileName;
 	int file_handle;
 
 	if(SaveDialog->Execute()){
@@ -422,9 +423,9 @@ void __fastcall TMeasureInfoForm::advMSAStartClick(TObject *Sender)
 	MSA_COUNT_CHECK->Caption = UiText("1/"+ Edit1->Text);
 
     // msa 저장 파일 설정
-	AnsiString dir;
-	dir = (AnsiString)MSA_PATH + Now().FormatString("yyyymmdd") + "\\" + pstage->Caption + "\\";
-	ForceDirectories((AnsiString)dir);
+	UnicodeString dir;
+	dir = UnicodeString(MSA_PATH) + Now().FormatString("yyyymmdd") + "\\" + pstage->Caption + "\\";
+	ForceDirectories(dir);
 	msaFN = dir + Now().FormatString("yymmddhhnnss") + ".csv";
 	msaReportFN = dir + Now().FormatString("yymmddhhnnss") + "_report.csv";
 
@@ -451,15 +452,15 @@ void __fastcall TMeasureInfoForm::advMSAStopClick(TObject *Sender)
     MSA_COUNT_CHECK->Caption = "";
 }
 //---------------------------------------------------------------------------
-void __fastcall TMeasureInfoForm::WriteResultFile(AnsiString fn, int msaIndex)
+void __fastcall TMeasureInfoForm::WriteResultFile(UnicodeString fn, int msaIndex)
 {
 	int file_handle;
-	AnsiString filename;
-	AnsiString dir;
+	UnicodeString filename;
+	UnicodeString dir;
 	AnsiString ir, ocv, ch, serial;
 
-	dir = (AnsiString)MSA_PATH + Now().FormatString("yyyymmdd") + "\\" + pstage->Caption + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(MSA_PATH) + Now().FormatString("yyyymmdd") + "\\" + pstage->Caption + "\\";
+	ForceDirectories(dir);
 
 	//filename =  dir + fn + "_" + IntToStr(msaIndex + 1) + ".csv";
     filename = fn;
@@ -484,15 +485,16 @@ void __fastcall TMeasureInfoForm::WriteResultFile(AnsiString fn, int msaIndex)
 	FileWrite(file_handle, file.c_str(), file.Length());
 	FileClose(file_handle);
 }
-void __fastcall TMeasureInfoForm::WriteResultFile2(AnsiString fn, int msaIndex, int nTotalCount)
+void __fastcall TMeasureInfoForm::WriteResultFile2(UnicodeString fn, int msaIndex, int nTotalCount)
 {
 	int file_handle;
-	AnsiString filename, str;
-	AnsiString dir;
+	UnicodeString filename;
+	AnsiString str;
+	UnicodeString dir;
 	AnsiString ir, ocv, repeat, serial;
 
-	dir = (AnsiString)MSA_PATH + Now().FormatString("yyyymmdd") + "\\" + pstage->Caption + "\\";
-	ForceDirectories((AnsiString)dir);
+	dir = UnicodeString(MSA_PATH) + Now().FormatString("yyyymmdd") + "\\" + pstage->Caption + "\\";
+	ForceDirectories(dir);
 
 	//filename =  dir + fn + ".csv";
 	filename = fn;
@@ -521,11 +523,10 @@ void __fastcall TMeasureInfoForm::WriteResultFile2(AnsiString fn, int msaIndex, 
 }
 //---------------------------------------------------------------------------
 //---------------------------------------------------------------------------
-void __fastcall TMeasureInfoForm::MakeReportFile(AnsiString fn_data, AnsiString fn_report, int nTotalCount)
+void __fastcall TMeasureInfoForm::MakeReportFile(UnicodeString fn_data, UnicodeString fn_report, int nTotalCount)
 {
 	int file_handle;
-	AnsiString filename, str;
-	AnsiString dir;
+	AnsiString str;
 	AnsiString ir, ocv, repeat, serial;
 	AnsiString irValues[100][MAXCHANNEL], ocvValues[100][MAXCHANNEL];
 	double irSum, ocvSum, irMin[MAXCHANNEL], irMax[MAXCHANNEL], ocvMin[MAXCHANNEL], ocvMax[MAXCHANNEL];

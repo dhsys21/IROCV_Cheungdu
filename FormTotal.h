@@ -460,7 +460,7 @@ private:
     // Stage_Measurement.cpp: 자동/수동 공통 결과 마감. 상태에 따라 시리얼/PLC 타이머를 진행한다.
     TResultSaveStep resultSaveStep; // 파일/시리얼/PLC 완료 대기를 한 상태로 관리.
     DWORD resultSaveStartTime; // 현재 비동기 대기 시작 시각(ms).
-    AnsiString resultFileName; // 같은 트레이 재측정은 같은 파일을 덮어쓴다.
+    UnicodeString resultFileName; // 같은 트레이 재측정은 같은 파일을 덮어쓴다.
     bool trayResultCounted; // 생산 트레이 수는 한 번만 집계한다.
     int countedFinalIrNg; // 재측정으로 바뀐 최종 IR/접촉 NG 누계를 보정한다.
     // [CELL SERIAL 공통] 저장 설정을 다음 트레이/대기 상태에 적용한다.

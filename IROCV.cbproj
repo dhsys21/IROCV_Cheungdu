@@ -145,6 +145,7 @@
         <None Include="ChannelLayout.h">
             <BuildOrder>17</BuildOrder>
         </None>
+        <None Include="RuntimePath.h"/>
         <None Include="DEFINE.h">
             <BuildOrder>10</BuildOrder>
         </None>

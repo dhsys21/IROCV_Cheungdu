@@ -17,6 +17,7 @@ struct Date {AnsiString FormatString(const char*){return "test";}};
 Date Now(){return Date();}
 void ForceDirectories(AnsiString){}
 void ShowMessage(AnsiString){}
+typedef AnsiString UnicodeString;
 const char *MSA_PATH="temp";
 const int PC_D_IROCV_PROB_OPEN=0,PC_D_IROCV_PROB_CLOSE=1;
 const int PC_D_IROCV_MEASURING=2;

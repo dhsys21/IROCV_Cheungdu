@@ -93,9 +93,7 @@ private:	// 사용자 선언
 	void __fastcall MakePanel();
 
 	int DeleteDay;
-	int DeleteIndex;
-	bool __fastcall DeleteLogFile(AnsiString FileName);
-	bool __fastcall DeleteLogFolder(AnsiString FolderName);
+	bool __fastcall DeleteLogFolder(TDateTime day);
 
 	void __fastcall WriteTrayLog(AnsiString msg);
 
