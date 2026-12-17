@@ -65,7 +65,8 @@
         <ILINK_TranslatedLibraryPath>$(BDSLIB)\$(PLATFORM)\release\$(LANGDIR);$(ILINK_TranslatedLibraryPath)</ILINK_TranslatedLibraryPath>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win32)'!=''">
-        <ILINK_LibraryPath>D:\01. DaeHeung\10. 2020\11. Bestec\02. Programs\200806 - IROCV\;$(ILINK_LibraryPath)</ILINK_LibraryPath>
+        <!-- 2026-12-17 개발 PC의 드라이브가 달라도 프로젝트 폴더의 라이브러리를 찾고 기존 검색 경로를 유지한다. -->
+        <ILINK_LibraryPath>.\;$(ILINK_LibraryPath)</ILINK_LibraryPath>
         <UWP_CppLogo44>$(BDS)\bin\Artwork\Windows\UWP\cppreg_UwpDefault_44.png</UWP_CppLogo44>
         <UWP_CppLogo150>$(BDS)\bin\Artwork\Windows\UWP\cppreg_UwpDefault_150.png</UWP_CppLogo150>
         <VerInfo_Locale>1033</VerInfo_Locale>
@@ -121,8 +122,9 @@
         <TASM_Debugging>None</TASM_Debugging>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
-        <UWP_CppLogo150>D:\01. DaeHeung\10. 2020\11. Bestec\02. Programs\201006 - IROCV\IROCV_Icon.ico</UWP_CppLogo150>
-        <UWP_CppLogo44>D:\01. DaeHeung\10. 2020\11. Bestec\02. Programs\201006 - IROCV\IROCV_Icon.ico</UWP_CppLogo44>
+        <!-- 2026-12-17 Release 로고는 두 크기 모두 프로젝트에 포함된 아이콘을 사용한다. -->
+        <UWP_CppLogo150>IROCV_Icon.ico</UWP_CppLogo150>
+        <UWP_CppLogo44>IROCV_Icon.ico</UWP_CppLogo44>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_Keys>CompanyName=;FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductVersion=1.0.0.0;Comments=;ProgramID=com.embarcadero.$(MSBuildProjectName);FileDescription=$(MSBuildProjectName);ProductName=$(MSBuildProjectName)</VerInfo_Keys>
         <LinkPackageStatics>rtl.lib;vcl.lib;Tee.lib;vclimg.lib;vclx.lib;vcldb.lib;dbrtl.lib;TMSVCLUIPackPkgExDXE10.lib;DbxCommonDriver.lib;dsnap.lib;TMSVCLUIPackPkgDXE10.lib;adortl.lib;soaprtl.lib;xmlrtl.lib;inet.lib;vclactnband.lib;VclSmp.lib</LinkPackageStatics>
@@ -352,13 +354,6 @@
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>
-                <DeployFile LocalName="..\..\01. Documents\Icon.ico" Configuration="Release" Class="UWP_CppLogo150">
-                    <Platform Name="Win32">
-                        <RemoteDir>Assets\</RemoteDir>
-                        <RemoteName>Logo150x150.png</RemoteName>
-                        <Overwrite>true</Overwrite>
-                    </Platform>
-                </DeployFile>
                 <DeployFile Condition="'$(UsingDelphiRTL)'=='true'" LocalName="$(BDS)\bin\borlndmm.dll" Class="DependencyModule">
                     <Platform Name="Win32">
                         <Overwrite>true</Overwrite>
@@ -369,7 +364,7 @@
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>
-                <DeployFile LocalName="c:\program files (x86)\embarcadero\studio\18.0\bin\Artwork\Windows\UWP\cppreg_UwpDefault_44.png" Configuration="Release" Class="UWP_CppLogo44">
+                <DeployFile LocalName="IROCV_Icon.ico" Configuration="Release" Class="UWP_CppLogo44">
                     <Platform Name="Win32">
                         <RemoteDir>Assets\</RemoteDir>
                         <RemoteName>Logo44x44.png</RemoteName>
@@ -413,13 +408,6 @@
                 <DeployFile LocalName=".\Win32\Debug\IROCV.tds" Configuration="Debug" Class="DebugSymbols">
                     <Platform Name="Win32">
                         <RemoteName>IROCV.tds</RemoteName>
-                        <Overwrite>true</Overwrite>
-                    </Platform>
-                </DeployFile>
-                <DeployFile LocalName="c:\program files (x86)\embarcadero\studio\18.0\bin\Artwork\Windows\UWP\cppreg_UwpDefault_150.png" Configuration="Release" Class="UWP_CppLogo150">
-                    <Platform Name="Win32">
-                        <RemoteDir>Assets\</RemoteDir>
-                        <RemoteName>Logo150x150.png</RemoteName>
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>
